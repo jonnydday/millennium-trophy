@@ -204,13 +204,13 @@ function records() {
 }
 
 function contribute() {
-  return `<section class="band green"><h1>Add yours</h1><p class="lead">Photos, videos and old prints all help.</p></section>
+  return `<section class="band green"><h1>Add yours</h1><p class="lead">Photos and videos all help.</p></section>
     <section class="band"><h2>Photos and videos</h2>
       <ol class="steps"><li>Open the shared Google Drive folder${photos.folder ? ` (<a href="${esc(photos.folder)}">open it now</a>)` : ''}.</li>
         <li>Go into the folder for the year, such as &ldquo;2004 Cork&rdquo;.</li>
         <li>Upload from your phone or computer. You need a Google account and an invitation to the folder.</li>
         <li>To add a caption, fill in the file's description in Drive.</li></ol>
-      <p style="margin-top:16px">New files appear in that year's gallery within a few minutes. The folder itself is private to the group. For old prints, a phone photo taken in daylight without flash is fine.</p></section>`;
+      <p style="margin-top:16px">New files appear in that year's gallery within a few minutes. The folder itself is private to the group.</p></section>`;
 }
 
 // ---- Moving around ----

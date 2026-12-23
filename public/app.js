@@ -163,7 +163,7 @@ function year(t) {
   return `<section class="band green yearhead"><div class="num">${t.year}</div>
       <div><h1>${esc(t.destination)}</h1><span class="plate ${t.winner}">${t.winner === 'Halved' ? 'Match halved' : `Won by the ${t.winner}`}</span></div></section>
     <section class="band two"><div><h2>The trip</h2><dl>
-        ${field('Organiser', t.organiser)}${field('Country', t.country)}${field('Score', t.score)}${field('North team', t.north)}${field('South team', t.south)}</dl></div>
+        ${field('Organiser', t.organiser)}${field('Country', t.country)}${field('North team', t.north)}${field('South team', t.south)}</dl></div>
       <div>${courseList(t)}
         ${t.notes ? `<h3 style="margin-top:28px">Stories</h3><p>${esc(t.notes)}</p>` : ''}</div></section>
     <section class="band tint"><h2>Photos and videos</h2>${mine.length ? photoGrid(mine) : noPhotos(t.year)}
@@ -201,13 +201,13 @@ function photoPage() {
   groups.push(['', 'Not sorted by year yet', photos.items.filter((p) => !trips.some((t) => t.year === p.year))]);
   const full = groups.filter((g) => g[2].length);
   return `<section class="band"><h1>Photos and videos</h1>
-    ${full.length ? `<p class="lead">${plural(photos.items.length, 'item')} so far, from every trip.</p><div style="margin-top:32px">${full.map(([y, d, items]) => `<div class="photo-year"><h2>${y ? `<a href="#y${y}">${y} ${esc(d)}</a>` : d}</h2>${photoGrid(items)}</div>`).join('')}</div>` : noPhotos('any trip')}</section>`;
+    ${full.length ? `<p class="lead">${plural(photos.items.length, 'item')} so far.</p><div style="margin-top:32px">${full.map(([y, d, items]) => `<div class="photo-year"><h2>${y ? `<a href="#y${y}">${y} ${esc(d)}</a>` : d}</h2>${photoGrid(items)}</div>`).join('')}</div>` : noPhotos('any trip')}</section>`;
 }
 
 function contribute() {
-  const gaps = [['Courses played', 'courses'], ['Final score', 'score'], ['North team', 'north'], ['South team', 'south']];
+  const gaps = [['Courses played', 'courses'], ['North team', 'north'], ['South team', 'south']];
   const have = (k) => trips.filter((t) => t[k]?.length).length;
-  return `<section class="band green"><h1>Add yours</h1><p class="lead">Photos, videos, old prints and half-remembered scores all help.</p></section>
+  return `<section class="band green"><h1>Add yours</h1><p class="lead">Photos, videos, old prints and half-remembered team lists all help.</p></section>
     <section class="band two"><div><h2>Photos and videos</h2>
       <ol class="steps"><li>Open the shared Google Drive folder${photos.folder ? ` (<a href="${esc(photos.folder)}">open it now</a>)` : ''}.</li>
         <li>Go into the folder for the year, such as &ldquo;2004 Cork&rdquo;.</li>

@@ -147,7 +147,7 @@ function home() {
         <div class="North">${arrow('M10 19V3M3 10l7-7 7 7')}The North <b>${wins(trips, 'North')}</b></div>
         <div class="South">${arrow('M10 1v16M3 10l7 7 7-7')}The South <b>${wins(trips, 'South')}</b></div>
       </div>
-      <p>Holders: the ${last.winner}, who won the ${last.year} trip to ${esc(last.destination)}${last.country && last.country !== last.destination ? `, ${esc(last.country)}` : ''}. Organised by ${esc(last.organiser)}.</p>
+      <p>Holders: The ${last.winner}</p>
     </div>${mapSvg()}</section>
     <section class="band tint"><h2>${leadStory(leads)}</h2>
       <p class="lead">The North's lead after each trip. Bars are coloured by who won that year.</p>

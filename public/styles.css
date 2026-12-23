@@ -35,10 +35,13 @@ nav a[aria-current]{box-shadow:inset 0 -3px var(--south)}
 nav a:hover{text-decoration:underline}
 
 /* Opening screen */
-.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start;padding-top:24px}
-.hero>div{padding-top:clamp(0px,4vw,56px)}
+.hero{--foot:clamp(32px,5vw,64px);display:grid;grid-template:"trophy intro map" auto "trophy score map" 1fr/clamp(190px,19vw,250px) minmax(0,1fr) minmax(0,1.05fr);column-gap:clamp(24px,3.5vw,48px);padding-top:24px}
+.intro{grid-area:intro;padding-top:clamp(0px,4vw,56px)}
+.score{grid-area:score;container-type:inline-size}
+.trophy{grid-area:trophy;align-self:end;width:100%;height:auto;margin-bottom:calc(var(--foot)*-1)} /* stands on the edge of the green */
+.hero .map{grid-area:map}
 .sign{border:4px solid #fff;border-radius:16px;margin:28px 0;max-width:560px;overflow:hidden}
-.sign div{display:flex;align-items:center;gap:18px;padding:16px 22px;font-weight:800;font-size:clamp(28px,5vw,46px);line-height:1}
+.sign div{display:flex;align-items:center;gap:18px;padding:16px 22px;font-weight:800;font-size:clamp(22px,(100cqw - 96px)/7.6,46px);line-height:1;white-space:nowrap}
 .sign svg{width:.8em;height:.8em;flex:none}
 .sign b{margin-left:auto;font-size:1.5em;font-variant-numeric:tabular-nums}
 .sign .North{border-bottom:4px solid #fff}
@@ -122,8 +125,18 @@ dialog::backdrop{background:#000c}
 .steps li{padding:6px 0}
 footer{border-top:4px solid var(--green);font-size:15px}
 
+@media(max-width:960px){
+  .hero{grid-template:"intro trophy" auto "score score" auto "map map" auto/minmax(0,1fr) clamp(112px,26vw,200px)}
+  .intro{align-self:center;padding:0}
+  .trophy{margin-bottom:-28px}
+}
+@media(min-width:600px) and (max-width:960px){
+  .hero{grid-template:"intro trophy" 1fr "score trophy" auto "map map" auto/minmax(0,1fr) clamp(180px,27vw,240px);row-gap:12px}
+  .intro{align-self:end}
+  .trophy{margin:0}
+}
 @media(max-width:760px){
-  .hero,.two{grid-template-columns:minmax(0,1fr)}
+  .two{grid-template-columns:minmax(0,1fr)}
   .map{max-height:none}
   nav{gap:16px;font-size:16px}
   .axis span:nth-child(even){visibility:hidden}

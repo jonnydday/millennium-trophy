@@ -145,10 +145,11 @@ function home() {
   const leads = runningLead();
   const last = trips.at(-1);
   const arrow = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="4"/></svg>`;
-  return `<section class="band green hero"><div>
+  return `<section class="band green hero"><div class="intro">
       <h1>Millennium Trophy</h1>
-      <p class="lead">North vs South, contested annually since ${trips[0].year}</p>
-      <div class="sign">
+      <p class="lead">North vs South, contested annually since ${trips[0].year}</p></div>
+    <img class="trophy" src="trophy.webp" width="640" height="1662" alt="The Millennium Trophy: a bronze golfer at the top of the swing, on a dark red wooden base with an engraved gold plate">
+    <div class="score"><div class="sign">
         <div class="North">${arrow('M10 19V3M3 10l7-7 7 7')}The North <b>${wins(trips, 'North')}</b></div>
         <div class="South">${arrow('M10 1v16M3 10l7 7 7-7')}The South <b>${wins(trips, 'South')}</b></div>
       </div>

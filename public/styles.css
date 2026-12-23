@@ -103,7 +103,7 @@ dl{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:0 20px;mar
 dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
 dt{font-weight:600}
 dd.none{color:var(--soft)}
-dd ul{margin:0;padding-left:1.1em}
+dd ul{margin:0;padding:0;list-style:none;columns:9em 2}
 .pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px}
 
 /* Photos */

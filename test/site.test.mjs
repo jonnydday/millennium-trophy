@@ -64,7 +64,6 @@ globalThis.fetch = async (input, init = {}) => {
 };
 const photos = await import('../api/photos.js');
 const media = await import('../api/media/[id].js');
-const { cleanEntry, handlers } = await import('../lib/courses.js');
 const picture = (id, size) => media.GET(new Request(`https://site.test/api/media/${id}?size=${size}`));
 
 test('the site says so when no folder is connected', async () => {
@@ -125,39 +124,4 @@ test('videos are sent in pieces, as players ask for them', async () => {
   assert.equal((await play('v1')).status, 416);
   assert.equal((await play('v2', 'bytes=0-')).status, 404);
   assert.equal((await play('secret', 'bytes=0-')).status, 404);
-});
-
-const saved = { all: {}, version: null };
-const courses = handlers({
-  ready: () => true,
-  read: async () => ({ ...saved }),
-  write: async (all, version) => {
-    assert.equal(version, saved.version);
-    Object.assign(saved, { all, version: `v${Object.keys(all).length}` });
-  },
-});
-const put = (body, code) => courses.PUT(new Request('https://site.test/api/courses', {
-  method: 'PUT', headers: { 'x-group-code': code }, body: JSON.stringify(body),
-}));
-
-test('courses cannot be read or saved until a group code is set', async () => {
-  assert.equal((await courses.GET()).status, 404);
-  assert.equal((await put({ year: 2004, courses: [] }, 'undefined')).status, 404);
-});
-
-test('courses are saved per year with the group code, and refused without it', async () => {
-  process.env.EDIT_CODE = 'mulligan';
-  const cork = { year: 2004, courses: [{ name: 'Test Links', rounds: 2 }] };
-  assert.equal((await put(cork, 'wrong')).status, 403);
-  assert.deepEqual(saved.all, {});
-  assert.equal((await put(cork, 'mulligan')).status, 200);
-  assert.equal((await put({ year: 2005, courses: [] }, 'mulligan')).status, 200);
-  assert.deepEqual(await (await courses.GET()).json(), { 2004: cork.courses, 2005: [] });
-});
-
-test('badly formed course lists are refused', async () => {
-  for (const body of [{ year: 1999, courses: [] }, { year: 2004, courses: [{ name: '' }] }, { year: 2004, courses: 'x' }, null]) {
-    assert.equal(cleanEntry(body), null);
-    assert.equal((await put(body, 'mulligan')).status, 400);
-  }
 });

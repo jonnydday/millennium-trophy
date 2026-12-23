@@ -6,9 +6,6 @@
     "dev": "npx vercel dev",
     "test": "node --test test/*.test.mjs"
   },
-  "dependencies": {
-    "@vercel/blob": "3.0.1"
-  },
   "engines": {
     "node": "22.x"
   }

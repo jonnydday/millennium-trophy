@@ -133,7 +133,7 @@ function coursePanel(t) {
       <label for="course-rounds">Rounds played there</label><select id="course-rounds">${[1, 2, 3, 4].map((n) => `<option>${n}</option>`).join('')}</select>
       ${store?.needsCode ? '<label for="group-code">Group code</label><input id="group-code" autocomplete="off">' : ''}
       <div class="chips"><button class="solid">Add course</button><button type="button" data-edit>Done</button></div></form>`;
-  return `<h2>Courses</h2>${list.length ? `<ul class="courses">${rows}</ul>` : '<p class="soft" style="margin-top:20px">Not recorded yet</p>'}
+  return `<h2>Courses</h2>${list.length ? `<ul class="courses">${rows}</ul>` : '<p class="soft" style="margin-top:20px">TBC</p>'}
     ${t.courseNote ? `<p class="soft" style="margin-top:12px">${esc(t.courseNote)}</p>` : ''}
     ${store ? (editing ? form : `<button type="button" data-edit style="margin-top:20px">${list.length ? 'Add or change courses' : 'Add courses'}</button>`) : ''}
     <p role="status" style="margin-top:12px">${esc(notice)}</p>`;
@@ -169,14 +169,14 @@ function year(t) {
   const i = trips.indexOf(t);
   const field = (name, v) => {
     const value = Array.isArray(v) ? v.length && `<ul>${v.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : v && esc(v);
-    return `<dt>${name}</dt><dd${value ? '' : ' class="none"'}>${value || 'Not recorded yet'}</dd>`;
+    return `<dt>${name}</dt><dd${value ? '' : ' class="none"'}>${value || 'TBC'}</dd>`;
   };
   const mine = photos.items.filter((p) => p.year === t.year);
   const link = (o, text) => (o ? `<a class="button" href="#y${o.year}">${text(`${o.year} ${esc(o.destination)}`)}</a>` : '<span></span>');
   return `<section class="band green yearhead"><div class="num">${t.year}</div>
       <div><h1>${esc(t.destination)}</h1><span class="plate ${t.winner}">${t.winner === 'Halved' ? 'Match halved' : `Won by the ${t.winner}`}</span></div></section>
     <section class="band two"><div><h2>The trip</h2><dl>
-        ${field('Organiser', t.organiser)}${field('Country', t.country)}${field('Dates', t.dates)}${field('Format', t.format)}${field('Score', t.score)}${field('North team', t.north)}${field('South team', t.south)}</dl></div>
+        ${field('Organiser', t.organiser)}${field('Country', t.country)}${field('Score', t.score)}${field('North team', t.north)}${field('South team', t.south)}</dl></div>
       <div><div id="courses">${coursePanel(t)}</div>
         ${t.notes ? `<h3 style="margin-top:28px">Stories</h3><p>${esc(t.notes)}</p>` : ''}</div></section>
     <section class="band tint"><h2>Photos and videos</h2>${mine.length ? photoGrid(mine) : noPhotos(t.year)}
@@ -218,7 +218,7 @@ function photoPage() {
 }
 
 function contribute() {
-  const gaps = [['Courses played', 'courses'], ['Dates', 'dates'], ['Final score', 'score'], ['Format', 'format'], ['North team', 'north'], ['South team', 'south']];
+  const gaps = [['Courses played', 'courses'], ['Final score', 'score'], ['North team', 'north'], ['South team', 'south']];
   const have = (k) => trips.filter((t) => (k === 'courses' ? coursesFor(t) : t[k])?.length).length;
   return `<section class="band green"><h1>Add yours</h1><p class="lead">Photos, videos, old prints and half-remembered scores all help.</p></section>
     <section class="band two"><div><h2>Photos and videos</h2>

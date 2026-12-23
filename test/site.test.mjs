@@ -56,6 +56,8 @@ globalThis.fetch = async (input, init = {}) => {
     const [from, to] = init.headers.range.match(/\d+/g).map(Number);
     return new Response(video.subarray(from, to + 1), { status: 206 });
   }
+  if (url.pathname === '/drive/v3/files/root') return Response.json({ mimeType: folder });
+  if (url.pathname.startsWith('/drive/v3/files/')) return new Response('', { status: 404 });
   if (!url.searchParams.has('q')) return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } });
   const parents = [...url.searchParams.get('q').matchAll(/'([^']+)' in parents/g)].map((m) => m[1]);
   return Response.json({ files: tree.filter((f) => parents.includes(f.parents[0])) });
@@ -70,6 +72,20 @@ test('the site says so when no folder is connected', async () => {
   assert.equal((await picture('p1', 480)).status, 404);
 });
 
+test('a badly pasted key is reported without quoting it', async () => {
+  Object.assign(process.env, { GOOGLE_SERVICE_ACCOUNT: 'SECRET{', DRIVE_FOLDER_ID: 'root' });
+  const text = await (await photos.GET()).text();
+  assert.match(text, /not the whole JSON key/);
+  assert.ok(!text.includes('SECRET'));
+});
+
+test('the site says so when the folder is not shared with it', async () => {
+  Object.assign(process.env, { GOOGLE_SERVICE_ACCOUNT: account, DRIVE_FOLDER_ID: 'private' });
+  const res = await photos.GET();
+  assert.equal(res.status, 502);
+  assert.match((await res.json()).error, /not shared with the site/);
+});
+
 test('photos are grouped by the year folder they sit in, at any depth', async () => {
   Object.assign(process.env, { GOOGLE_SERVICE_ACCOUNT: account, DRIVE_FOLDER_ID: 'root' });
   const text = await (await photos.GET()).text();
@@ -77,6 +93,7 @@ test('photos are grouped by the year folder they sit in, at any depth', async ()
   assert.deepEqual(JSON.parse(text).items.map((i) => [i.id, i.year, i.video]).sort(), [
     ['p1', 2004, false], ['p2', null, false], ['v1', 2004, true], ['v2', 2004, true],
   ]);
+  assert.deepEqual(JSON.parse(text).years, [2004]);
   assert.deepEqual(JSON.parse(text).items.filter((i) => i.playable).map((i) => i.id), ['v1']);
 });
 

@@ -8,11 +8,7 @@ const times = (n) => (n === 1 ? 'once' : n === 2 ? 'twice' : `${n} times`);
 const wins = (trips, side) => trips.filter((t) => t.winner === side).length;
 
 let trips = [], map = null, photos = { connected: false, items: [] };
-let store = null, savedCourses = {}, editing = false, notice = '';
 let filter = 'All', newestFirst = true, shown = [], at = 0;
-
-// Courses saved on the site replace the starting list for that year.
-const coursesFor = (t) => savedCourses[t.year] ?? t.courses;
 
 // ---- Facts worked out from the record ----
 
@@ -46,7 +42,7 @@ const grouped = (key) => {
 
 function coursesPlayed() {
   const m = new Map();
-  for (const t of trips) for (const c of coursesFor(t)) {
+  for (const t of trips) for (const c of t.courses) {
     const key = c.name.toLowerCase();
     if (!m.has(key)) m.set(key, [c.name, []]);
     if (!m.get(key)[1].includes(t)) m.get(key)[1].push(t);
@@ -124,19 +120,10 @@ function noPhotos(where) {
   return `<div class="empty"><h3>No photos from ${esc(where)} yet</h3><p>Got some? Add them to the shared folder and they'll show up here within a few minutes.</p><a class="button" href="#contribute">Add yours</a></div>`;
 }
 
-function coursePanel(t) {
-  const list = coursesFor(t);
-  const rows = list.map((c, i) => `<li><span>${esc(c.name)}${c.rounds > 1 ? ` <span class="soft">${c.rounds} rounds</span>` : ''}</span>
-    ${editing ? `<button type="button" data-remove="${i}" aria-label="Remove ${esc(c.name)}">Remove</button>` : ''}</li>`).join('');
-  const form = `<form id="course-form">
-      <label for="course-name">Course</label><input id="course-name" maxlength="80" required autocomplete="off">
-      <label for="course-rounds">Rounds played there</label><select id="course-rounds">${[1, 2, 3, 4].map((n) => `<option>${n}</option>`).join('')}</select>
-      ${store?.needsCode ? '<label for="group-code">Group code</label><input id="group-code" autocomplete="off">' : ''}
-      <div class="chips"><button class="solid">Add course</button><button type="button" data-edit>Done</button></div></form>`;
-  return `<h2>Courses</h2>${list.length ? `<ul class="courses">${rows}</ul>` : '<p class="soft" style="margin-top:20px">TBC</p>'}
-    ${t.courseNote ? `<p class="soft" style="margin-top:12px">${esc(t.courseNote)}</p>` : ''}
-    ${store ? (editing ? form : `<button type="button" data-edit style="margin-top:20px">${list.length ? 'Add or change courses' : 'Add courses'}</button>`) : ''}
-    <p role="status" style="margin-top:12px">${esc(notice)}</p>`;
+function courseList(t) {
+  const rows = t.courses.map((c) => `<li><span>${esc(c.name)}${c.rounds > 1 ? ` <span class="soft">${c.rounds} rounds</span>` : ''}</span></li>`).join('');
+  return `<h2>Courses</h2>${rows ? `<ul class="courses">${rows}</ul>` : '<p class="soft" style="margin-top:20px">TBC</p>'}
+    ${t.courseNote ? `<p class="soft" style="margin-top:12px">${esc(t.courseNote)}</p>` : ''}`;
 }
 
 // ---- Pages ----
@@ -177,7 +164,7 @@ function year(t) {
       <div><h1>${esc(t.destination)}</h1><span class="plate ${t.winner}">${t.winner === 'Halved' ? 'Match halved' : `Won by the ${t.winner}`}</span></div></section>
     <section class="band two"><div><h2>The trip</h2><dl>
         ${field('Organiser', t.organiser)}${field('Country', t.country)}${field('Score', t.score)}${field('North team', t.north)}${field('South team', t.south)}</dl></div>
-      <div><div id="courses">${coursePanel(t)}</div>
+      <div>${courseList(t)}
         ${t.notes ? `<h3 style="margin-top:28px">Stories</h3><p>${esc(t.notes)}</p>` : ''}</div></section>
     <section class="band tint"><h2>Photos and videos</h2>${mine.length ? photoGrid(mine) : noPhotos(t.year)}
       <div class="pager">${link(trips[i - 1], (s) => `&larr; ${s}`)}${link(trips[i + 1], (s) => `${s} &rarr;`)}</div></section>`;
@@ -205,7 +192,7 @@ function records() {
       <div><h2>Organised more than once</h2>${strip(hosts)}
         <p class="soft" style="margin-top:16px">Years are coloured by the side that won. Names are counted exactly as they appear on the honours board.</p></div></section>
     <section class="band tint"><h2>${plural(played.length, 'course')} so far</h2>
-      <p class="lead">Courses are recorded for ${plural(trips.filter((t) => coursesFor(t).length).length, 'trip')} of ${trips.length}${trips.some((t) => t.courseNote) ? ', some only in part' : ''}.</p>
+      <p class="lead">Courses are recorded for ${plural(trips.filter((t) => t.courses.length).length, 'trip')} of ${trips.length}${trips.some((t) => t.courseNote) ? ', some only in part' : ''}.</p>
       <div class="wide">${strip(played)}</div></section>`;
 }
 
@@ -219,21 +206,19 @@ function photoPage() {
 
 function contribute() {
   const gaps = [['Courses played', 'courses'], ['Final score', 'score'], ['North team', 'north'], ['South team', 'south']];
-  const have = (k) => trips.filter((t) => (k === 'courses' ? coursesFor(t) : t[k])?.length).length;
+  const have = (k) => trips.filter((t) => t[k]?.length).length;
   return `<section class="band green"><h1>Add yours</h1><p class="lead">Photos, videos, old prints and half-remembered scores all help.</p></section>
     <section class="band two"><div><h2>Photos and videos</h2>
       <ol class="steps"><li>Open the shared Google Drive folder${photos.folder ? ` (<a href="${esc(photos.folder)}">open it now</a>)` : ''}.</li>
         <li>Go into the folder for the year, such as &ldquo;2004 Cork&rdquo;.</li>
         <li>Upload from your phone or computer. You need a Google account and an invitation to the folder.</li>
         <li>To add a caption, fill in the file's description in Drive.</li></ol>
-      <p style="margin-top:16px">New files appear in that year's gallery within a few minutes. The folder itself is private to the group. For old prints, a phone photo taken in daylight without flash is fine.</p>
-      <h2 style="margin-top:40px">Courses</h2><p style="margin-top:16px">Open the page for a year from the honours board and choose &ldquo;Add courses&rdquo;.</p></div>
+      <p style="margin-top:16px">New files appear in that year's gallery within a few minutes. The folder itself is private to the group. For old prints, a phone photo taken in daylight without flash is fine.</p></div>
       <div><h2>What's still missing</h2><dl>${gaps.map(([name, k]) => `<dt>${name}</dt><dd>${have(k) === trips.length ? 'Complete' : `${have(k)} of ${trips.length} trips recorded`}</dd>`).join('')}</dl></div></section>`;
 }
 
 // ---- Moving around ----
 
-const currentTrip = () => trips.find((t) => `#y${t.year}` === location.hash);
 const pages = { home, records, photos: photoPage, contribute };
 function render(focus) {
   const name = location.hash.slice(1);
@@ -248,17 +233,12 @@ function render(focus) {
   }
   if (focus) { scrollTo({ top: 0, behavior: 'instant' }); main.focus({ preventScroll: true }); }
 }
-addEventListener('hashchange', () => { editing = false; notice = ''; render(true); });
+addEventListener('hashchange', () => render(true));
 
 main.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.photo) return openViewer(b.dataset.photo);
-  if ('edit' in b.dataset) { editing = !editing; notice = ''; return drawCourses(editing); }
-  if (b.dataset.remove) {
-    const t = currentTrip();
-    return saveCourses(t, coursesFor(t).filter((c, i) => i !== Number(b.dataset.remove)), 'Removed.');
-  }
   if (!b.dataset.filter && !('order' in b.dataset)) return;
   if (b.dataset.filter) filter = b.dataset.filter;
   if ('order' in b.dataset) newestFirst = !newestFirst;
@@ -266,81 +246,6 @@ main.addEventListener('click', (e) => {
   for (const f of main.querySelectorAll('[data-filter]')) f.setAttribute('aria-pressed', f.dataset.filter === filter);
   main.querySelector('[data-order]').textContent = newestFirst ? 'Show oldest first' : 'Show newest first';
 });
-
-// ---- Adding courses ----
-
-const keep = { // remembered on this device; storage can be switched off
-  get(k) { try { return localStorage.getItem(k) || ''; } catch { return ''; } },
-  set(k, v) { try { localStorage.setItem(k, v); } catch { /* fine without */ } },
-};
-const draftKey = () => `course-draft-${location.hash}`;
-
-function drawCourses(focus) {
-  const panel = document.getElementById('courses');
-  if (!panel) return;
-  panel.innerHTML = coursePanel(currentTrip());
-  const name = document.getElementById('course-name'), code = document.getElementById('group-code');
-  if (name) name.value = keep.get(draftKey());
-  if (code) code.value = keep.get('group-code');
-  if (focus) (name || panel.querySelector('[data-edit]'))?.focus();
-}
-
-async function saveCourses(t, list, done) {
-  const code = document.getElementById('group-code')?.value.trim();
-  if (code !== undefined) keep.set('group-code', code);
-  for (const b of document.querySelectorAll('#courses button')) b.disabled = true;
-  try {
-    await store.save(t.year, list, code);
-    savedCourses = { ...savedCourses, [t.year]: list };
-    keep.set(draftKey(), '');
-    notice = done;
-  } catch (err) {
-    notice = err.message === 'code' ? 'That group code is not right.' : 'That did not save. Please try again.';
-  }
-  if (currentTrip() !== t) return;
-  const rounds = document.getElementById('course-rounds')?.value;
-  drawCourses(true);
-  // After a failed save, leave the form as it was filled in.
-  if (rounds && notice !== done) document.getElementById('course-rounds').value = rounds;
-}
-
-main.addEventListener('input', (e) => { if (e.target.id === 'course-name') keep.set(draftKey(), e.target.value); });
-main.addEventListener('submit', (e) => {
-  e.preventDefault();
-  const name = document.getElementById('course-name').value.trim();
-  if (!name) return;
-  const t = currentTrip(), rounds = Number(document.getElementById('course-rounds').value);
-  saveCourses(t, [...coursesFor(t), { name, rounds }], `${name} added.`);
-});
-
-// The live site keeps courses behind /api/courses. The preview supplies its own store.
-const siteStore = {
-  needsCode: true,
-  async load() {
-    const r = await fetch('api/courses');
-    if (!r.ok) throw new Error('unavailable');
-    return r.json();
-  },
-  async save(year, courses, code) {
-    const r = await fetch('api/courses', {
-      method: 'PUT',
-      headers: { 'content-type': 'application/json', 'x-group-code': encodeURIComponent(code) },
-      body: JSON.stringify({ year, courses }),
-    });
-    if (r.status === 403) throw new Error('code');
-    if (!r.ok) throw new Error('save');
-  },
-};
-async function connectCourses() {
-  try {
-    const s = window.courseStore ? await window.courseStore : siteStore;
-    if (!s) return;
-    savedCourses = await s.load();
-    store = s;
-    if (currentTrip()) drawCourses(false);
-    else if (/^#(records|contribute)$/.test(location.hash)) render();
-  } catch { /* courses can still be read, just not added */ }
-}
 
 // ---- Photo viewer ----
 
@@ -397,7 +302,6 @@ const getJson = async (url) => {
   }
   map = await getJson('data/map.json').catch(() => null);
   render();
-  connectCourses();
   try {
     photos = await getJson('api/photos');
     photos.items.sort((a, b) => String(a.taken).localeCompare(String(b.taken)));

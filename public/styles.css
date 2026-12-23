@@ -154,11 +154,5 @@ footer{border-top:4px solid var(--green);font-size:15px}
 .courses{list-style:none;margin:20px 0 0;padding:0}
 .courses li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
 .courses .soft{font-weight:400;font-size:16px;margin-left:8px}
-form{display:grid;gap:6px;margin-top:20px;max-width:420px}
-label{font-weight:600;margin-top:8px}
-input,select{font:16px Overpass,sans-serif;min-height:46px;padding:0 12px;border:2px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
-form .chips{margin-top:12px}
-.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:disabled{opacity:.5;cursor:default}
 .wide .rows{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 48px}
 .wide .rows>div{grid-template-columns:minmax(0,1fr) auto}

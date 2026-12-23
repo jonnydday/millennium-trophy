@@ -1,4 +1,4 @@
-import { API, authorization, folderItems, isConfigured } from '../../lib/drive.js';
+import { API, authorization, folderListing, isConfigured } from '../../lib/drive.js';
 import { canPlay, piece, withoutCameraDetails } from '../../lib/media.js';
 
 const SIZES = new Set(['480', '1600']);
@@ -49,7 +49,7 @@ export async function GET(request) {
   const id = url.pathname.split('/').pop();
   try {
     // Only files in the trophy folder are served.
-    const file = (await folderItems()).find((f) => f.id === id);
+    const file = (await folderListing()).items.find((f) => f.id === id);
     if (!file) return missing(404);
     return url.searchParams.has('play')
       ? await video(file, request.headers.get('range'))

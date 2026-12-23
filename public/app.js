@@ -107,9 +107,14 @@ const boardRows = () => {
   }).join('');
 };
 
+function describe(p) {
+  const trip = trips.find((t) => t.year === p.year);
+  return p.caption || `${p.video ? 'Video' : 'Photo'}${trip ? ` from ${trip.destination} ${trip.year}` : ''}`;
+}
+
 function photoGrid(items) {
-  return `<div class="photos">${items.map((p) => `<button type="button" data-photo="${esc(p.id)}" aria-label="Open ${esc(p.caption || p.name)}">
-    ${p.hasPicture ? `<img loading="lazy" src="api/media/${encodeURIComponent(p.id)}?size=480" alt="${esc(p.caption || p.name)}">` : ''}
+  return `<div class="photos">${items.map((p) => `<button type="button" data-photo="${esc(p.id)}" aria-label="Open ${esc(describe(p))}">
+    ${p.hasPicture ? `<img loading="lazy" src="api/media/${encodeURIComponent(p.id)}?size=480" alt="${esc(describe(p))}">` : ''}
     ${p.video ? '<span class="tag">Video</span>' : ''}</button>`).join('')}</div>`;
 }
 
@@ -208,7 +213,7 @@ function photoPage() {
   groups.push(['', 'Not sorted by year yet', photos.items.filter((p) => !trips.some((t) => t.year === p.year))]);
   const full = groups.filter((g) => g[2].length);
   return `<section class="band"><h1>Photos and videos</h1>
-    ${full.length ? `<p class="lead">${plural(photos.items.length, 'item')} so far, straight from the group's shared folder.</p><div style="margin-top:32px">${full.map(([y, d, items]) => `<div class="photo-year"><h2>${y ? `<a href="#y${y}">${y} ${esc(d)}</a>` : d}</h2>${photoGrid(items)}</div>`).join('')}</div>` : noPhotos('any trip')}</section>`;
+    ${full.length ? `<p class="lead">${plural(photos.items.length, 'item')} so far, from every trip.</p><div style="margin-top:32px">${full.map(([y, d, items]) => `<div class="photo-year"><h2>${y ? `<a href="#y${y}">${y} ${esc(d)}</a>` : d}</h2>${photoGrid(items)}</div>`).join('')}</div>` : noPhotos('any trip')}</section>`;
 }
 
 function contribute() {
@@ -220,7 +225,7 @@ function contribute() {
         <li>Go into the folder for the year, such as &ldquo;2004 Cork&rdquo;.</li>
         <li>Upload from your phone or computer. You need a Google account and an invitation to the folder.</li>
         <li>To add a caption, fill in the file's description in Drive.</li></ol>
-      <p style="margin-top:16px">New files appear on the site within a few minutes. For old prints, a phone photo taken in daylight without flash is fine.</p>
+      <p style="margin-top:16px">New files appear in that year's gallery within a few minutes. The folder itself is private to the group. For old prints, a phone photo taken in daylight without flash is fine.</p>
       <h2 style="margin-top:40px">Courses</h2><p style="margin-top:16px">Open the page for a year from the honours board and choose &ldquo;Add courses&rdquo;.</p></div>
       <div><h2>What's still missing</h2><dl>${gaps.map(([name, k]) => `<dt>${name}</dt><dd>${have(k) === trips.length ? 'Complete' : `${have(k)} of ${trips.length} trips recorded`}</dd>`).join('')}</dl></div></section>`;
 }
@@ -343,13 +348,22 @@ const media = document.getElementById('viewer-media');
 function show(i) {
   at = (i + shown.length) % shown.length;
   const p = shown[at], src = `api/media/${encodeURIComponent(p.id)}`;
-  // Google's own player handles videos, so any phone's format plays anywhere.
-  const el = document.createElement(p.video ? 'iframe' : 'img');
-  el.src = p.video ? `https://drive.google.com/file/d/${encodeURIComponent(p.id)}/preview` : `${src}?size=1600`;
-  if (p.video) { el.allowFullscreen = true; el.title = p.caption || p.name; }
-  else el.alt = p.caption || p.name;
+  const el = document.createElement(p.playable ? 'video' : 'img');
+  const caption = [p.year, p.caption].filter(Boolean).join(': ');
+  const say = (extra) => { document.getElementById('viewer-caption').textContent = [caption, extra].filter(Boolean).join('. '); };
+  if (p.playable) {
+    el.controls = true;
+    el.playsInline = true;
+    el.preload = 'metadata';
+    if (p.hasPicture) el.poster = `${src}?size=1600`;
+    el.addEventListener('error', () => { if (el.isConnected) say('This video will not play in this browser. Try another one, such as Safari.'); });
+    el.src = `${src}?play=1`;
+  } else {
+    el.alt = describe(p);
+    el.src = `${src}?size=1600`;
+  }
   media.replaceChildren(el);
-  document.getElementById('viewer-caption').textContent = [p.year, p.caption].filter(Boolean).join(': ');
+  say(p.video && !p.playable ? 'This video is too large to play here' : '');
 }
 function openViewer(id) {
   shown = [...main.querySelectorAll('[data-photo]')].map((b) => photos.items.find((p) => p.id === b.dataset.photo));
@@ -359,8 +373,9 @@ function openViewer(id) {
 document.getElementById('viewer-prev').addEventListener('click', () => show(at - 1));
 document.getElementById('viewer-next').addEventListener('click', () => show(at + 1));
 document.getElementById('viewer-close').addEventListener('click', () => viewer.close());
-viewer.addEventListener('close', () => media.replaceChildren());
+viewer.addEventListener('close', () => { media.querySelector('video')?.pause(); media.replaceChildren(); });
 viewer.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'VIDEO') return;
   if (e.key === 'ArrowLeft') show(at - 1);
   if (e.key === 'ArrowRight') show(at + 1);
 });

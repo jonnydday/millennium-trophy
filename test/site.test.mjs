@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { createVerify, generateKeyPairSync } from 'node:crypto';
 
 const { trips } = JSON.parse(fs.readFileSync(new URL('../public/data/trips.json', import.meta.url)));
 
@@ -17,23 +18,45 @@ test('the record matches the known total for 2000 to 2026', () => {
   assert.equal(known.filter((t) => t.winner === 'South').length, 11);
 });
 
-// A stand-in for Google: a small folder tree and pictures.
+// A stand-in for Google: a sign-in, a small folder tree, pictures and a video.
+const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const account = JSON.stringify({
+  client_email: 'site@example.test',
+  private_key: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+});
+const video = Buffer.alloc(9_000_000, 7);
+// A JPEG with a camera-details block (holding a location) and a colour profile.
+const block = (marker, text) => Buffer.concat([Buffer.from([0xff, marker, 0, text.length + 2]), Buffer.from(text)]);
+const jpeg = Buffer.concat([
+  Buffer.from([0xff, 0xd8]), block(0xe1, 'Exif GPS 51.9'), block(0xe2, 'ICC_PROFILE'),
+  Buffer.from([0xff, 0xda, 0, 2]), Buffer.from('pixels'), Buffer.from([0xff, 0xd9]),
+]);
 const folder = 'application/vnd.google-apps.folder';
 const tree = [
   { id: 'cork', name: '2004 Cork', mimeType: folder, parents: ['root'] },
   { id: 'bobs', name: "Bob's phone", mimeType: folder, parents: ['cork'] },
   { id: 'misc', name: 'Misc', mimeType: folder, parents: ['root'] },
   { id: 'p1', name: 'a.heic', mimeType: 'image/heif', parents: ['cork'], thumbnailLink: 'https://lh3.example.test/p1=s220' },
-  { id: 'v1', name: 'b.mov', mimeType: 'video/quicktime', parents: ['bobs'], thumbnailLink: 'https://lh3.example.test/v1=s220' },
+  { id: 'v1', name: 'b.mov', mimeType: 'video/quicktime', size: String(video.length), parents: ['bobs'], thumbnailLink: 'https://lh3.example.test/v1=s220' },
   { id: 'p2', name: 'c.jpg', mimeType: 'image/jpeg', parents: ['misc'] },
+  { id: 'v2', name: 'long.mp4', mimeType: 'video/mp4', size: '900000000', parents: ['cork'], thumbnailLink: 'https://lh3.example.test/v2=s220' },
   { id: 'doc', name: 'notes.pdf', mimeType: 'application/pdf', parents: ['cork'] },
 ];
 const calls = [];
-globalThis.fetch = async (input) => {
+globalThis.fetch = async (input, init = {}) => {
   const url = new URL(input);
   calls.push(url);
-  if (!url.searchParams.has('q')) return new Response('jpeg', { headers: { 'content-type': 'image/jpeg' } });
-  assert.equal(url.searchParams.get('key'), 'test-key');
+  if (url.host === 'oauth2.googleapis.com') {
+    const [head, claim, signature] = init.body.get('assertion').split('.');
+    assert.ok(createVerify('RSA-SHA256').update(`${head}.${claim}`).verify(publicKey, signature, 'base64url'));
+    return Response.json({ access_token: 'pass', expires_in: 3600 });
+  }
+  assert.equal(init.headers.authorization, 'Bearer pass');
+  if (url.searchParams.get('alt') === 'media') {
+    const [from, to] = init.headers.range.match(/\d+/g).map(Number);
+    return new Response(video.subarray(from, to + 1), { status: 206 });
+  }
+  if (!url.searchParams.has('q')) return new Response(jpeg, { headers: { 'content-type': 'image/jpeg' } });
   const parents = [...url.searchParams.get('q').matchAll(/'([^']+)' in parents/g)].map((m) => m[1]);
   return Response.json({ files: tree.filter((f) => parents.includes(f.parents[0])) });
 };
@@ -48,12 +71,13 @@ test('the site says so when no folder is connected', async () => {
 });
 
 test('photos are grouped by the year folder they sit in, at any depth', async () => {
-  Object.assign(process.env, { GOOGLE_API_KEY: 'test-key', DRIVE_FOLDER_ID: 'root' });
+  Object.assign(process.env, { GOOGLE_SERVICE_ACCOUNT: account, DRIVE_FOLDER_ID: 'root' });
   const text = await (await photos.GET()).text();
-  assert.ok(!text.includes('test-key'));
+  assert.ok(!/pass|example\.test|heic/.test(text), 'no keys, Google links or file names are given out');
   assert.deepEqual(JSON.parse(text).items.map((i) => [i.id, i.year, i.video]).sort(), [
-    ['p1', 2004, false], ['p2', null, false], ['v1', 2004, true],
+    ['p1', 2004, false], ['p2', null, false], ['v1', 2004, true], ['v2', 2004, true],
   ]);
+  assert.deepEqual(JSON.parse(text).items.filter((i) => i.playable).map((i) => i.id), ['v1']);
 });
 
 test('pictures come back at the size asked for, and only from the trophy folder', async () => {
@@ -62,6 +86,28 @@ test('pictures come back at the size asked for, and only from the trophy folder'
   await picture('p1', 9999);
   assert.equal(calls.at(-1).href, 'https://lh3.example.test/p1=s480');
   assert.equal((await picture('secret', 480)).status, 404);
+});
+
+test('saved locations are removed from pictures, and the rest is kept', async () => {
+  const bytes = Buffer.from(await (await picture('p1', 1600)).arrayBuffer());
+  assert.ok(!bytes.includes('GPS'));
+  assert.ok(bytes.includes('ICC_PROFILE') && bytes.includes('pixels'));
+});
+
+test('videos are sent in pieces, as players ask for them', async () => {
+  const play = (id, range) => media.GET(new Request(`https://site.test/api/media/${id}?play=1`, { headers: range ? { range } : {} }));
+  const first = await play('v1', 'bytes=0-1');
+  assert.equal(first.status, 206);
+  assert.equal(first.headers.get('content-range'), 'bytes 0-1/9000000');
+  const open = await play('v1', 'bytes=0-');
+  assert.equal(open.headers.get('content-range'), 'bytes 0-3999999/9000000');
+  assert.equal((await open.arrayBuffer()).byteLength, 4_000_000);
+  assert.equal((await play('v1', 'bytes=8000000-')).headers.get('content-range'), 'bytes 8000000-8999999/9000000');
+  assert.equal((await play('v1', 'bytes=-500')).headers.get('content-range'), 'bytes 8999500-8999999/9000000');
+  assert.equal((await play('v1', 'bytes=9000000-')).status, 416);
+  assert.equal((await play('v1')).status, 416);
+  assert.equal((await play('v2', 'bytes=0-')).status, 404);
+  assert.equal((await play('secret', 'bytes=0-')).status, 404);
 });
 
 const saved = { all: {}, version: null };

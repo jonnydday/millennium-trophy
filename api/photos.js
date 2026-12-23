@@ -1,3 +1,4 @@
+import { canPlay } from '../lib/media.js';
 import { folderItems, isConfigured } from '../lib/drive.js';
 
 // GET /api/photos -> every photo and video, grouped on the page by year.
@@ -11,7 +12,7 @@ export async function GET() {
       year: f.year,
       video: f.mimeType.startsWith('video/'),
       caption: f.description || '',
-      name: f.name,
+      playable: canPlay(f),
       taken: f.imageMediaMetadata?.time || f.createdTime,
       hasPicture: Boolean(f.thumbnailLink),
     }));

@@ -133,7 +133,7 @@ function home() {
   const last = trips.at(-1);
   const arrow = (d) => `<svg viewBox="0 0 20 20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="4"/></svg>`;
   return `<section class="band green hero"><div class="intro">
-      <h1>Millennium Trophy</h1>
+      <h1>The Millennium Trophy</h1>
       <p class="lead">North vs South, contested annually since ${trips[0].year}</p></div>
     <img class="trophy" src="trophy.webp" width="640" height="1662" alt="The Millennium Trophy: a bronze golfer at the top of the swing, on a dark red wooden base with an engraved gold plate">
     <div class="score"><div class="sign">
@@ -146,7 +146,7 @@ function home() {
       <p class="lead">The North's lead after each trip. Bars are coloured by who won that year.</p>
       ${leadChart(leads)}
       <p class="key"><span style="--c:var(--north)">North won</span><span style="--c:var(--south)">South won</span></p></section>
-    <section class="band"><div class="bar"><h2>Honours board</h2>
+    <section class="band"><div class="bar"><h2>History</h2>
       <div class="chips">${['All', 'North', 'South'].map((f) => `<button type="button" data-filter="${f}" aria-pressed="${f === filter}">${f}</button>`).join('')}
       <button type="button" data-order>${newestFirst ? 'Show oldest first' : 'Show newest first'}</button></div></div>
       <ol class="board">${boardRows()}</ol></section>`;
@@ -166,7 +166,7 @@ function year(t) {
         ${field('Organiser', t.organiser)}${field('Country', t.country)}${field('North team', t.north)}${field('South team', t.south)}</dl></div>
       <div>${courseList(t)}
         ${t.notes ? `<h3 style="margin-top:28px">Stories</h3><p>${esc(t.notes)}</p>` : ''}</div></section>
-    <section class="band tint"><h2>Photos and videos</h2>${mine.length ? photoGrid(mine) : noPhotos(t.year)}
+    <section class="band tint"><div class="bar"><h2>Photos and videos</h2>${mine.length ? '<a class="button" href="#contribute">Add yours</a>' : ''}</div>${mine.length ? photoGrid(mine) : noPhotos(t.year)}
       <div class="pager">${link(trips[i - 1], (s) => `&larr; ${s}`)}${link(trips[i + 1], (s) => `${s} &rarr;`)}</div></section>`;
 }
 
@@ -190,18 +190,10 @@ function records() {
     <section class="band two"><div><h2>Where we've played</h2>${strip(countries)}
         ${trips.some((t) => !t.country) ? `<p class="soft" style="margin-top:16px">Not counted until the country is confirmed: ${trips.filter((t) => !t.country).map((t) => `${esc(t.destination)} ${t.year}`).join(', ')}.</p>` : ''}</div>
       <div><h2>Organised more than once</h2>${strip(hosts)}
-        <p class="soft" style="margin-top:16px">Years are coloured by the side that won. Names are counted exactly as they appear on the honours board.</p></div></section>
+        <p class="soft" style="margin-top:16px">Years are coloured by the side that won. Names are counted exactly as they appear in the history.</p></div></section>
     <section class="band tint"><h2>${plural(played.length, 'course')} so far</h2>
       <p class="lead">Courses are recorded for ${plural(trips.filter((t) => t.courses.length).length, 'trip')} of ${trips.length}${trips.some((t) => t.courseNote) ? ', some only in part' : ''}.</p>
       <div class="wide">${strip(played)}</div></section>`;
-}
-
-function photoPage() {
-  const groups = trips.map((t) => [t.year, t.destination, photos.items.filter((p) => p.year === t.year)]).reverse();
-  groups.push(['', 'Not sorted by year yet', photos.items.filter((p) => !trips.some((t) => t.year === p.year))]);
-  const full = groups.filter((g) => g[2].length);
-  return `<section class="band"><h1>Photos and videos</h1>
-    ${full.length ? `<p class="lead">${plural(photos.items.length, 'item')} so far.</p><div style="margin-top:32px">${full.map(([y, d, items]) => `<div class="photo-year"><h2>${y ? `<a href="#y${y}">${y} ${esc(d)}</a>` : d}</h2>${photoGrid(items)}</div>`).join('')}</div>` : noPhotos('any trip')}</section>`;
 }
 
 function contribute() {
@@ -216,14 +208,14 @@ function contribute() {
 
 // ---- Moving around ----
 
-const pages = { home, records, photos: photoPage, contribute };
+const pages = { home, records, contribute };
 function render(focus) {
   const name = location.hash.slice(1);
   if (name === 'main') return;
   const trip = trips.find((t) => `y${t.year}` === name);
   const page = Object.hasOwn(pages, name) ? name : 'home';
   main.innerHTML = trip ? year(trip) : pages[page]();
-  document.title = trip ? `${trip.year} ${trip.destination} | Millennium Trophy` : 'Millennium Trophy';
+  document.title = trip ? `${trip.year} ${trip.destination} | The Millennium Trophy` : 'The Millennium Trophy';
   for (const a of document.querySelectorAll('nav a')) {
     if (!trip && a.hash === `#${page}`) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -303,7 +295,7 @@ const getJson = async (url) => {
     photos = await getJson('api/photos');
     photos.items.sort((a, b) => String(a.taken).localeCompare(String(b.taken)));
     // Only pages that show photos need drawing again.
-    if (/^#(y20|photos|contribute)/.test(location.hash)) render();
+    if (/^#(y20|contribute)/.test(location.hash)) render();
   } catch { /* no photo service here, so the pages say it isn't connected */ }
 })();
 }

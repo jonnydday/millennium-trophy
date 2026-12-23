@@ -1,6 +1,6 @@
-# Millennium Trophy
+# The Millennium Trophy
 
-The history site for the Millennium Trophy, North against South since 2000.
+The history site for The Millennium Trophy, North against South since 2000.
 
 - `public/` is the site. `public/data/trips.json` holds the record, one line per year.
 - `api/` and `lib/` run on Vercel. They read photos from the shared Google Drive folder.

@@ -34,6 +34,12 @@ function leadStory(leads) {
   return level.length ? `The South drew level in ${listText(level)}, but have never led` : 'The South have never drawn level';
 }
 
+// Everyone who has organised a trip. A shared year, such as "JD & Paula", counts for each of them.
+const organisers = () => {
+  const map = new Map();
+  for (const t of trips) for (const name of t.organiser.split(' & ')) map.set(name, [...(map.get(name) || []), t]);
+  return [...map].sort((a, b) => b[1].length - a[1].length);
+};
 const grouped = (key) => {
   const m = new Map();
   for (const t of trips) if (t[key]) m.set(t[key], [...(m.get(t[key]) || []), t]);
@@ -178,7 +184,7 @@ function records() {
   const by = (side) => best.filter((r) => r.side === side).length;
   const peak = Math.max(...leads);
   const countries = grouped('country');
-  const hosts = grouped('organiser').filter(([, t]) => t.length > 1);
+  const hosts = organisers().filter(([, t]) => t.length > 1);
   const played = coursesPlayed();
   const strip = (rows) => `<div class="rows">${rows.map(([name, list]) => `<div><strong>${esc(name)}</strong><div class="track">${list.map((t) => `<a class="${t.winner}" href="#y${t.year}" title="${esc(t.destination)}: ${t.winner} won">${t.year}</a>`).join('')}</div></div>`).join('')}</div>`;
   return `<section class="band green"><h1>Records</h1>
@@ -190,7 +196,7 @@ function records() {
     <section class="band two"><div><h2>Where we've played</h2>${strip(countries)}
         ${trips.some((t) => !t.country) ? `<p class="soft" style="margin-top:16px">Not counted until the country is confirmed: ${trips.filter((t) => !t.country).map((t) => `${esc(t.destination)} ${t.year}`).join(', ')}.</p>` : ''}</div>
       <div><h2>Organised more than once</h2>${strip(hosts)}
-        <p class="soft" style="margin-top:16px">Years are coloured by the side that won. Names are counted exactly as they appear in the history.</p></div></section>
+        <p class="soft" style="margin-top:16px">Years are coloured by the side that won. A year with two organisers counts for both.</p></div></section>
     <section class="band tint"><h2>${plural(played.length, 'course')} so far</h2>
       <p class="lead">Courses are recorded for ${plural(trips.filter((t) => t.courses.length).length, 'trip')} of ${trips.length}${trips.some((t) => t.courseNote) ? ', some only in part' : ''}.</p>
       <div class="wide">${strip(played)}</div></section>`;

@@ -113,8 +113,7 @@ dd ul{margin:0;padding-left:1.1em}
 .empty .button{margin-top:18px}
 dialog{width:min(1100px,96vw);max-height:96vh;border:0;border-radius:12px;padding:16px;background:#0d1512;color:#fff}
 dialog::backdrop{background:#000c}
-#viewer-media img{display:block;max-width:100%;max-height:74vh;margin:auto}
-#viewer-media iframe{display:block;width:100%;height:min(74vh,60vw);min-height:240px;border:0}
+#viewer-media img,#viewer-media video{display:block;max-width:100%;max-height:74vh;margin:auto}
 #viewer-caption{margin:12px 0;overflow-wrap:anywhere}
 .viewer-buttons{display:flex;gap:8px;flex-wrap:wrap}
 #viewer-close{margin-left:auto}

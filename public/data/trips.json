@@ -2,7 +2,7 @@
 "trips":[
 {"year": 2000, "destination": "Fife", "country": "Scotland", "organiser": "Kit", "winner": "North", "at": [56.25, -3.1], "courses": [{"name": "Scotscraig"}, {"name": "Crail"}, {"name": "Leven Links"}, {"name": "Lundin Links"}], "north": [], "south": [], "notes": ""},
 {"year": 2001, "destination": "Normandy", "country": "France", "organiser": "Hugh", "winner": "North", "at": [49.1, -0.3], "approximate": true, "courses": [], "north": [], "south": [], "notes": ""},
-{"year": 2002, "destination": "Newport", "country": "Wales", "organiser": "Woody", "winner": "North", "at": [51.59, -2.95], "courses": [{"name": "Celtic Manor"}], "north": [], "south": [], "notes": "", "courseNote": "Two more courses to add."},
+{"year": 2002, "destination": "Newport", "country": "Wales", "organiser": "Woody", "winner": "North", "at": [51.59, -2.95], "courses": [{"name": "Celtic Manor (Roman Road)"}, {"name": "Celtic Manor (Wentwood Hills)"}], "north": [], "south": [], "notes": "", "courseNote": "One more course to add."},
 {"year": 2003, "destination": "Cornwall", "country": "England", "organiser": "JD", "winner": "South", "at": [50.4, -4.9], "courses": [{"name": "St Enodoc"}, {"name": "Trevose"}, {"name": "Newquay"}], "north": [], "south": [], "notes": ""},
 {"year": 2004, "destination": "Cork", "country": "Ireland", "organiser": "Bob", "winner": "North", "at": [51.9, -8.47], "courses": [{"name": "Fota Island"}], "north": [], "south": [], "notes": "", "courseNote": "More courses to add."},
 {"year": 2005, "destination": "Estepona", "country": "Spain", "organiser": "Kit", "winner": "South", "at": [36.43, -5.15], "courses": [], "north": [], "south": [], "notes": ""},

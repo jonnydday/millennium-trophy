@@ -34,10 +34,11 @@ function leadStory(leads) {
   return level.length ? `The South drew level in ${listText(level)}, but have never led` : 'The South have never drawn level';
 }
 
-// Everyone who has organised a trip. A shared year, such as "JD & Paula", counts for each of them.
+// Everyone who has organised a trip. A shared year, such as "Matty & Big Si", counts for each of them.
+// organiserCountsAs is for a year whose wording differs from the name used elsewhere.
 const organisers = () => {
   const map = new Map();
-  for (const t of trips) for (const name of t.organiser.split(' & ')) map.set(name, [...(map.get(name) || []), t]);
+  for (const t of trips) for (const name of (t.organiserCountsAs || t.organiser).split(' & ')) map.set(name, [...(map.get(name) || []), t]);
   return [...map].sort((a, b) => b[1].length - a[1].length);
 };
 const grouped = (key) => {
@@ -196,7 +197,7 @@ function records() {
     <section class="band two"><div><h2>Where we've played</h2>${strip(countries)}
         ${trips.some((t) => !t.country) ? `<p class="soft" style="margin-top:16px">Not counted until the country is confirmed: ${trips.filter((t) => !t.country).map((t) => `${esc(t.destination)} ${t.year}`).join(', ')}.</p>` : ''}</div>
       <div><h2>Organised more than once</h2>${strip(hosts)}
-        <p class="soft" style="margin-top:16px">Years are coloured by the side that won. A year with two organisers counts for both.</p></div></section>
+        <p class="soft" style="margin-top:16px">Years are coloured by the side that won.</p></div></section>
     <section class="band tint"><h2>${plural(played.length, 'course')} so far</h2>
       <p class="lead">Courses are recorded for ${plural(trips.filter((t) => t.courses.length).length, 'trip')} of ${trips.length}${trips.some((t) => t.courseNote) ? ', some only in part' : ''}.</p>
       <div class="wide">${strip(played)}</div></section>`;

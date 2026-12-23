@@ -1,0 +1,151 @@
+/* British road signs on golf green: blue panels for the North, yellow for the South. */
+:root{
+  color-scheme:light dark;
+  --green:light-dark(#005c3c,#003f2a);--land:light-dark(#2b8a5e,#1f6b48);--shore:light-dark(#8fd0ad,#4d9a75);
+  --north:light-dark(#0b57b7,#2b6fd0);--south:#ffc917;--on-south:#1a1500;
+  --bg:light-dark(#fff,#0d1512);--ink:light-dark(#10201a,#eef5f1);--soft:light-dark(#4d5f57,#a9bbb2);
+  --line:light-dark(#cfdad4,#2c3b34);--tint:light-dark(#eaf4ee,#16231d);
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Overpass,"Trebuchet MS",sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;font-weight:800;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}
+h2{font-size:clamp(26px,3.6vw,36px)}
+h3{font-size:20px}
+p{margin:0;max-width:66ch}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--south);outline-offset:2px;box-shadow:0 0 0 6px #10201a}
+main:focus{outline:0}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px,(100vw - 1240px)/2)}
+.green{background:var(--green);color:#fff}
+.tint{background:var(--tint)}
+.lead{font-size:19px;margin-top:12px}
+.soft{color:var(--soft)}
+.skip{position:absolute;left:-999px}
+.skip:focus{left:16px;top:8px;background:var(--bg);padding:8px;z-index:2}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;background:var(--green);color:#fff;padding:10px max(5vw,16px,(100vw - 1240px)/2)}
+.top a{text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.brand{font-weight:800;font-size:19px}
+nav{display:flex;gap:20px}
+nav a[aria-current]{box-shadow:inset 0 -3px var(--south)}
+nav a:hover{text-decoration:underline}
+
+/* Opening screen */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start;padding-top:24px}
+.hero>div{padding-top:clamp(0px,4vw,56px)}
+.sign{border:4px solid #fff;border-radius:16px;margin:28px 0;max-width:560px;overflow:hidden}
+.sign div{display:flex;align-items:center;gap:18px;padding:16px 22px;font-weight:800;font-size:clamp(28px,5vw,46px);line-height:1}
+.sign svg{width:.8em;height:.8em;flex:none}
+.sign b{margin-left:auto;font-size:1.5em;font-variant-numeric:tabular-nums}
+.sign .North{border-bottom:4px solid #fff}
+.North{background:var(--north);color:#fff}
+.South{background:var(--south);color:var(--on-south)}
+.Halved{background:#fff;color:#10201a}
+.map{width:100%;max-height:820px;display:block}
+.map .land{fill:var(--land);stroke:var(--shore);stroke-width:.8}
+.map .box{fill:var(--green);stroke:#fff;stroke-width:1.5}
+.map text{font:800 13px Overpass,sans-serif;text-anchor:middle;fill:#fff}
+.map a text{pointer-events:none;font-size:11px}
+.map rect.pin{stroke:#fff;stroke-width:1.5}
+.map .pin.North{fill:var(--north)}.map .pin.South{fill:var(--south)}.map .pin.Halved{fill:#fff}
+.map a.South text,.map a.Halved text{fill:#1a1500}
+.map a{cursor:pointer}
+.map a:hover .pin,.map a:focus .pin{stroke-width:3.5}
+.map a:focus{outline:0}
+.map .stalk{stroke:#fff;stroke-width:1;opacity:.75}
+.map .dot{fill:#fff}
+
+/* Running lead */
+.lead-chart{display:flex;margin-top:32px;height:230px;gap:clamp(1px,.4vw,5px);border-bottom:4px solid var(--ink)}
+.lead-chart a{flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;text-align:center;font-weight:800;font-size:clamp(13px,1.6vw,17px)}
+.lead-chart i{display:block}
+.lead-chart a:hover i{filter:brightness(1.12)}
+.axis{display:flex;gap:clamp(1px,.4vw,5px);font-size:13px;padding-top:6px}
+.axis span{flex:1;text-align:center;white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:14px;font-size:15px}
+.key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:3px;margin-right:8px;background:var(--c);vertical-align:-2px}
+
+/* Honours board */
+.bar{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end;justify-content:space-between;margin-bottom:20px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+button,.button{font:600 16px/1 Overpass,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;display:inline-flex;align-items:center;text-decoration:none}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.board{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.board a{display:grid;grid-template-columns:4.2em minmax(0,1.6fr) minmax(0,1.2fr) 6em;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.board a:hover{background:var(--tint)}
+.board .y{font-weight:800;font-size:22px;font-variant-numeric:tabular-nums}
+.board .d{font-weight:600;font-size:19px;line-height:1.25}
+.board small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.plate{display:inline-block;border-radius:6px;padding:6px 12px 4px;font-weight:800;line-height:1.2;text-align:center}
+
+/* Records */
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:32px;margin-top:28px}
+.facts b{display:block;font-size:56px;line-height:1;font-weight:800}
+.rows{margin-top:24px;display:grid;gap:10px}
+.rows>div{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:16px;align-items:center}
+.rows .track{display:flex;gap:3px;flex-wrap:wrap}
+.rows .track a{border-radius:4px;padding:8px 0 5px;width:3.3em;text-align:center;font-weight:800;font-size:14px;line-height:1.2;text-decoration:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:48px}
+
+/* Year page */
+.yearhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 32px;align-items:center}
+.yearhead .num{font-size:clamp(64px,14vw,150px);font-weight:800;line-height:.9;font-variant-numeric:tabular-nums}
+.yearhead .plate{font-size:20px;margin-top:14px;border:2px solid #fff}
+dl{display:grid;grid-template-columns:minmax(0,8em) minmax(0,1fr);gap:0 20px;margin:20px 0 0}
+dt,dd{margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{font-weight:600}
+dd.none{color:var(--soft)}
+dd ul{margin:0;padding-left:1.1em}
+.pager{display:flex;justify-content:space-between;gap:16px;margin-top:40px}
+
+/* Photos */
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-top:20px}
+.photos button{position:relative;padding:0;border:0;border-radius:4px;overflow:hidden;aspect-ratio:4/3;background:var(--line);display:block}
+.photos img{width:100%;height:100%;object-fit:cover;display:block}
+.photos .tag{position:absolute;left:8px;bottom:8px;background:#10201a;color:#fff;border-radius:4px;padding:6px 8px 4px;font-size:14px}
+.photo-year+.photo-year{margin-top:48px}
+.empty{border:3px dashed var(--line);border-radius:14px;padding:clamp(20px,4vw,40px);margin-top:20px}
+.empty p{margin-top:8px}
+.empty .button{margin-top:18px}
+dialog{width:min(1100px,96vw);max-height:96vh;border:0;border-radius:12px;padding:16px;background:#0d1512;color:#fff}
+dialog::backdrop{background:#000c}
+#viewer-media img{display:block;max-width:100%;max-height:74vh;margin:auto}
+#viewer-media iframe{display:block;width:100%;height:min(74vh,60vw);min-height:240px;border:0}
+#viewer-caption{margin:12px 0;overflow-wrap:anywhere}
+.viewer-buttons{display:flex;gap:8px;flex-wrap:wrap}
+#viewer-close{margin-left:auto}
+
+.steps{padding-left:1.2em;margin:16px 0 0;max-width:66ch}
+.steps li{padding:6px 0}
+footer{border-top:4px solid var(--green);font-size:15px}
+
+@media(max-width:760px){
+  .hero,.two{grid-template-columns:minmax(0,1fr)}
+  .map{max-height:none}
+  nav{gap:16px;font-size:16px}
+  .axis span:nth-child(even){visibility:hidden}
+  .lead-chart{height:190px}
+  .board a{grid-template-columns:3.2em minmax(0,1fr) auto;gap:12px}
+  .board .o{display:none}
+  .board .d .by{display:inline}
+  .yearhead{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:761px){.board .by{display:none}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+
+/* Courses */
+.courses{list-style:none;margin:20px 0 0;padding:0}
+.courses li{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
+.courses .soft{font-weight:400;font-size:16px;margin-left:8px}
+form{display:grid;gap:6px;margin-top:20px;max-width:420px}
+label{font-weight:600;margin-top:8px}
+input,select{font:16px Overpass,sans-serif;min-height:46px;padding:0 12px;border:2px solid var(--soft);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+form .chips{margin-top:12px}
+.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+.wide .rows{grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 48px}
+.wide .rows>div{grid-template-columns:minmax(0,1fr) auto}
